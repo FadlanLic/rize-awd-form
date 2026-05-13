@@ -653,14 +653,13 @@
     else showToast('⚠ ' + failed.length + ' data gagal terkirim', 'warn');
   }
 
-  // ── Load farmer data from URL param ──────────────────────────────
-  async function loadFarmerData() {
+  // ── Load farmer data via JSONP (bypasses CORS) ───────────────────
+  function loadFarmerData() {
     const params   = new URLSearchParams(window.location.search);
     const farmerID = params.get('farmerID');
     const badge    = document.getElementById('farmerBadge');
 
     if (!farmerID) {
-      // No farmerID — show error
       document.getElementById('loadingCard').innerHTML =
         '<p style="color:#E24B4A;font-size:13px;padding:8px 0">Link tidak valid.<br>Hubungi supervisor untuk mendapatkan link yang benar.</p>';
       badge.textContent = 'No ID';
@@ -669,31 +668,53 @@
 
     badge.textContent = farmerID;
 
-    try {
-      const res  = await fetch(SCRIPT_URL + '?farmerID=' + encodeURIComponent(farmerID));
-      const json = await res.json();
+    // JSONP: inject a <script> tag — bypasses CORS entirely
+    const callbackName = 'jsonp_cb_' + Date.now();
 
+    // Timeout fallback (10 detik)
+    const timeout = setTimeout(() => {
+      cleanup();
+      showBanner('error', 'Gagal mengambil data (timeout). Cek koneksi internet lalu refresh.');
+      document.getElementById('loadingCard').classList.add('hidden');
+      updateOfflineBanner();
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      const el = document.getElementById('jsonp-script');
+      if (el) el.remove();
+    }
+
+    window[callbackName] = function(json) {
+      cleanup();
       if (json.status === 'success') {
         const d = json.data;
-        setField('farmerID',    d['Farmer ID']                   || farmerID);
-        setField('farmerName',  d['Farmer Name']                 || '');
-        setField('pgID',        d['PG ID']                       || '');
-        setField('pgName',      d['PG Name']                     || '');
-        setField('jawdName',    d['JAWD Name']                   || '');
-        setField('awdArea',     d['Total AWD Area']              || '');
-        setField('landParcels', d['List of Land Parcels (Names)']|| '');
+        setField('farmerID',    d['Farmer ID']                    || farmerID);
+        setField('farmerName',  d['Farmer Name']                  || '');
+        setField('pgID',        d['PG ID']                        || '');
+        setField('pgName',      d['PG Name']                      || '');
+        setField('jawdName',    d['JAWD Name']                    || '');
+        setField('awdArea',     d['Total AWD Area']               || '');
+        setField('landParcels', d['List of Land Parcels (Names)'] || '');
         showForm();
       } else {
         showBanner('error', 'Farmer ID "' + farmerID + '" tidak ditemukan. Hubungi supervisor.');
         document.getElementById('loadingCard').classList.add('hidden');
       }
-    } catch(err) {
-      // Fetch failed — possibly CORS on first load or offline
+      updateOfflineBanner();
+    };
+
+    const script = document.createElement('script');
+    script.id  = 'jsonp-script';
+    script.src = SCRIPT_URL + '?farmerID=' + encodeURIComponent(farmerID) + '&callback=' + callbackName;
+    script.onerror = function() {
+      cleanup();
       showBanner('error', 'Gagal mengambil data. Cek koneksi internet lalu refresh halaman ini.');
       document.getElementById('loadingCard').classList.add('hidden');
-    }
-
-    updateOfflineBanner();
+      updateOfflineBanner();
+    };
+    document.head.appendChild(script);
   }
 
   function setField(id, val) {
