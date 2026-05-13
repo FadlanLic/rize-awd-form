@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Rize AWD — Yield & Post Harvest Form</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark:   #085041;
+    --green-mid:    #1D9E75;
+    --green-light:  #E1F5EE;
+    --green-border: #9FE1CB;
+    --amber-bg:     #FAEEDA;
+    --amber-border: #FAC775;
+    --amber-text:   #854F0B;
+    --red-light:    #FCEBEB;
+    --red-border:   #F7C1C1;
+    --red-text:     #A32D2D;
+    --text-primary: #1a1a1a;
+    --text-secondary: #666;
+    --text-hint:    #999;
+    --bg-page:      #F5F5F3;
+    --bg-card:      #ffffff;
+    --bg-input:     #ffffff;
+    --bg-readonly:  #F8F8F6;
+    --border:       rgba(0,0,0,0.12);
+    --border-strong:rgba(0,0,0,0.22);
+    --radius-md:    8px;
+    --radius-lg:    12px;
+    --radius-xl:    16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text-primary:   #f0f0ee;
+      --text-secondary: #aaa;
+      --text-hint:      #666;
+      --bg-page:        #1a1a18;
+      --bg-card:        #232320;
+      --bg-input:       #2a2a27;
+      --bg-readonly:    #1e1e1c;
+      --border:         rgba(255,255,255,0.1);
+      --border-strong:  rgba(255,255,255,0.2);
+      --green-light:    #0d2e26;
+      --green-border:   #1a5c47;
+      --amber-bg:       #2e2210;
+      --amber-border:   #6b4c10;
+      --red-light:      #2e1010;
+      --red-border:     #6b1a1a;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding-bottom: 2rem;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: var(--green-dark);
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-header .logo { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .app-header .subtitle { font-size: 12px; opacity: 0.75; }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* ── Layout ── */
+  .page { max-width: 480px; margin: 0 auto; padding: 16px 12px; }
+
+  /* ── Banners ── */
+  .banner {
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .banner.offline  { background: var(--amber-bg); border: 0.5px solid var(--amber-border); color: var(--amber-text); }
+  .banner.error-b  { background: var(--red-light); border: 0.5px solid var(--red-border); color: var(--red-text); }
+  .banner.hidden   { display: none; }
+  .banner-text     { flex: 1; }
+  .sync-btn {
+    font-size: 12px; padding: 4px 10px;
+    border: 0.5px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    background: white; color: var(--amber-text);
+    cursor: pointer; white-space: nowrap; font-weight: 500;
+  }
+
+  /* ── Loading ── */
+  .loading-card {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .loading-card .spinner {
+    width: 28px; height: 28px;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--green-mid);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 12px;
+  }
+  .loading-card p { font-size: 14px; color: var(--text-secondary); }
+
+  /* ── Section cards ── */
+  .section-card {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .section-body  { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── Fields ── */
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+  .req { color: #D85A30; }
+  .hint { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  input[readonly] {
+    background: var(--bg-readonly);
+    color: var(--text-secondary);
+    cursor: default;
+  }
+  input[readonly]:focus { border-color: var(--border-strong); box-shadow: none; }
+  input.field-error { border-color: #E24B4A !important; }
+  textarea { resize: none; height: 76px; line-height: 1.5; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23999' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+  input[type="file"] { padding: 7px 10px; font-size: 13px; }
+  input[type="date"] { color-scheme: light dark; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .divider  { height: 0.5px; background: var(--border); }
+
+  .err-msg { font-size: 11px; color: #E24B4A; margin-top: 3px; display: none; }
+
+  /* ── Calc box ── */
+  .calc-box {
+    background: var(--green-light);
+    border: 0.5px solid var(--green-border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-top: 2px;
+    display: none;
+  }
+  .calc-label { font-size: 11px; color: var(--green-dark); margin-bottom: 3px; font-weight: 500; }
+  .calc-value { font-size: 20px; font-weight: 600; color: var(--green-dark); }
+  .calc-hint  { font-size: 11px; color: #0F6E56; margin-top: 3px; }
+
+  /* ── Warning box ── */
+  .warn-box {
+    background: var(--amber-bg);
+    border: 0.5px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--amber-text);
+    display: none;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  /* ── Radio items ── */
+  .radio-group { display: flex; flex-direction: column; gap: 7px; }
+  .radio-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-primary);
+    transition: background 0.1s, border-color 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .radio-item:active { background: var(--green-light); }
+  .radio-item input[type="radio"] { width: 16px; height: 16px; accent-color: var(--green-mid); flex-shrink: 0; }
+  .radio-item.selected {
+    background: var(--green-light);
+    border-color: var(--green-mid);
+    color: var(--green-dark);
+    font-weight: 500;
+  }
+
+  /* ── Submit button ── */
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: var(--green-mid);
+    color: white; border: none;
+    border-radius: var(--radius-lg);
+    font-size: 16px; font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.2s, opacity 0.2s;
+    margin-top: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+
+  /* ── Spinner ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--green-dark); color: white;
+    padding: 12px 20px; border-radius: var(--radius-lg);
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999; white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.toast-error { background: #A32D2D; }
+  .toast.toast-warn  { background: #854F0B; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <div class="logo">Rize AWD</div>
+    <div class="subtitle">Yield & Post Harvest</div>
+  </div>
+  <div class="header-badge" id="farmerBadge">Loading...</div>
+</header>
+
+<div class="page">
+
+  <!-- Offline banner -->
+  <div class="banner offline hidden" id="offlineBanner">
+    <i class="ti ti-wifi-off"></i>
+    <span class="banner-text" id="offlineText">Offline — data akan disimpan lokal</span>
+    <button class="sync-btn hidden" id="syncBtn" onclick="syncQueue()">Kirim sekarang</button>
+  </div>
+
+  <!-- Error banner -->
+  <div class="banner error-b hidden" id="errorBanner">
+    <i class="ti ti-alert-circle"></i>
+    <span class="banner-text" id="errorText"></span>
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-card" id="loadingCard">
+    <div class="spinner"></div>
+    <p>Mengambil data farmer...</p>
+  </div>
+
+  <!-- Main form (hidden until data loaded) -->
+  <div id="mainForm" class="hidden">
+
+    <!-- Section 1 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title">Farmer & PG Information</div>
+      </div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Farmer ID</label>
+            <input id="farmerID" readonly>
+            <span class="hint">Auto-filled</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">PG ID</label>
+            <input id="pgID" readonly>
+            <span class="hint">Auto-filled</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Farmer Name</label>
+          <input id="farmerName" readonly>
+        </div>
+        <div class="field-group">
+          <label class="field-label">PG Name</label>
+          <input id="pgName" readonly>
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">JAWD Name</label>
+            <input id="jawdName" readonly>
+          </div>
+          <div class="field-group">
+            <label class="field-label">AWD Area (Ha)</label>
+            <input id="awdArea" readonly>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">List of Land Parcels</label>
+          <input id="landParcels" readonly>
+          <span class="hint">Auto-filled from database</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title">AWD Harvest Data</div>
+      </div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Harvest Date <span class="req">*</span></label>
+            <input type="date" id="harvestDate">
+            <span class="err-msg" id="err-harvestDate">Wajib diisi</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Rice Variety <span class="req">*</span></label>
+            <select id="variety">
+              <option value="">Pilih...</option>
+              <option>Inpari 32</option>
+              <option>Ciherang</option>
+              <option>IR64</option>
+              <option>Mekongga</option>
+              <option>Lainnya</option>
+            </select>
+            <span class="err-msg" id="err-variety">Wajib dipilih</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Total Bags (AWD) <span class="req">*</span></label>
+            <input type="number" id="awdBags" placeholder="0" min="0" inputmode="numeric" oninput="calcAWD()">
+            <span class="err-msg" id="err-awdBags">Wajib diisi</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Avg Weight/Bag (kg) <span class="req">*</span></label>
+            <input type="number" id="awdWeight" placeholder="60" min="0" step="0.1" inputmode="decimal" oninput="calcAWD()">
+            <span class="err-msg" id="err-awdWeight">Wajib diisi</span>
+          </div>
+        </div>
+        <div class="calc-box" id="awdCalcBox">
+          <div class="calc-label"><i class="ti ti-calculator"></i> Total Production (AWD)</div>
+          <div class="calc-value" id="awdTotal"></div>
+          <div class="calc-hint" id="awdYield"></div>
+        </div>
+        <div class="warn-box" id="awdWarn" style="display:none">
+          <i class="ti ti-alert-triangle" style="flex-shrink:0;margin-top:1px"></i>
+          <span id="awdWarnMsg"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Selling Price GKP (IDR/kg)</label>
+          <input type="number" id="gkpPrice" placeholder="e.g. 5200" inputmode="numeric" oninput="calcRevenue()">
+        </div>
+        <div class="calc-box" id="revenueBox">
+          <div class="calc-label"><i class="ti ti-coin"></i> Estimated Revenue</div>
+          <div class="calc-value" id="revenueVal"></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Evidence Photo</label>
+          <input type="file" id="photoInput" accept="image/*" capture="environment">
+          <span class="hint">Optional — foto sesi wawancara</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title">Non-AWD Data</div>
+      </div>
+      <div class="section-body">
+        <div class="field-group">
+          <label class="field-label">Apakah petani punya lahan Non-AWD? <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-item" id="radioYes" onclick="toggleNonAWD('yes')">
+              <input type="radio" name="hasNonAWD" value="yes"> Ya, ada lahan Non-AWD
+            </label>
+            <label class="radio-item" id="radioNo" onclick="toggleNonAWD('no')">
+              <input type="radio" name="hasNonAWD" value="no"> Tidak ada
+            </label>
+          </div>
+          <span class="err-msg" id="err-nonAWD">Wajib dipilih</span>
+        </div>
+        <div id="nonAwdSection" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label">Non-AWD Area (Ha)</label>
+              <input type="number" id="nonAwdArea" placeholder="0.00" step="0.01" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Rice Variety</label>
+              <select id="nonAwdVariety">
+                <option value="">Pilih...</option>
+                <option>Inpari 32</option>
+                <option>Ciherang</option>
+                <option>IR64</option>
+                <option>Mekongga</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label">Total Bags (Non-AWD)</label>
+              <input type="number" id="nonBags" placeholder="0" inputmode="numeric" oninput="calcNonAWD()">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Avg Weight/Bag (kg)</label>
+              <input type="number" id="nonWeight" placeholder="60" step="0.1" inputmode="decimal" oninput="calcNonAWD()">
+            </div>
+          </div>
+          <div class="calc-box" id="nonCalcBox">
+            <div class="calc-label"><i class="ti ti-calculator"></i> Total Production (Non-AWD)</div>
+            <div class="calc-value" id="nonTotal"></div>
+            <div class="calc-hint" id="awdVsNon"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Same management as AWD?</label>
+            <div class="radio-group">
+              <label class="radio-item" onclick="selectOnly(this,'.mgmt-r')">
+                <input class="mgmt-r" type="radio" name="sameMgmt" value="yes"> Ya — varietas & dosis pupuk sama
+              </label>
+              <label class="radio-item" onclick="selectOnly(this,'.mgmt-r')">
+                <input class="mgmt-r" type="radio" name="sameMgmt" value="no"> Tidak — ada perbedaan
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-title">Post Harvest</div>
+      </div>
+      <div class="section-body">
+        <div class="field-group">
+          <label class="field-label">Harvest Mechanism <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-item" onclick="selectOnly(this,'.mech-r')">
+              <input class="mech-r" type="radio" name="harvestMech" value="Manual"> Manual
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.mech-r')">
+              <input class="mech-r" type="radio" name="harvestMech" value="Manual-Thresher"> Manual + Thresher
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.mech-r')">
+              <input class="mech-r" type="radio" name="harvestMech" value="Combine Harvester"> Combine Harvester
+            </label>
+          </div>
+          <span class="err-msg" id="err-harvestMech">Wajib dipilih</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Straw Management <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-item" onclick="selectOnly(this,'.straw-r');toggleStraw('Burned')">
+              <input class="straw-r" type="radio" name="strawMgmt" value="Burned"> Burned
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.straw-r');toggleStraw('Incorporated')">
+              <input class="straw-r" type="radio" name="strawMgmt" value="Incorporated"> Incorporated
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.straw-r');toggleStraw('Removed')">
+              <input class="straw-r" type="radio" name="strawMgmt" value="Removed"> Removed
+            </label>
+          </div>
+          <span class="err-msg" id="err-strawMgmt">Wajib dipilih</span>
+        </div>
+        <div id="strawPctSection" class="hidden two-col">
+          <div class="field-group">
+            <label class="field-label">Straw incorporation %</label>
+            <select id="incorporatePct">
+              <option>0</option><option>25</option><option>50</option><option>75</option><option>100</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Burning straw %</label>
+            <select id="burnPct">
+              <option>0</option><option>25</option><option>50</option><option>75</option><option>100</option>
+            </select>
+          </div>
+        </div>
+        <div id="removedSection" class="hidden field-group">
+          <label class="field-label">Other method used</label>
+          <div class="radio-group">
+            <label class="radio-item" onclick="selectOnly(this,'.rem-r')">
+              <input class="rem-r" type="radio" name="otherMethod" value="Animal Feed"> Animal Feed
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.rem-r')">
+              <input class="rem-r" type="radio" name="otherMethod" value="Composting"> Composting
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.rem-r')">
+              <input class="rem-r" type="radio" name="otherMethod" value="Biochar"> Biochar
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.rem-r')">
+              <input class="rem-r" type="radio" name="otherMethod" value="Others"> Others
+            </label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Next Tillage Timing</label>
+          <div class="radio-group">
+            <label class="radio-item" onclick="selectOnly(this,'.till-r')">
+              <input class="till-r" type="radio" name="tillage" value="Immediate (<14 days)"> Immediate (&lt;14 days)
+            </label>
+            <label class="radio-item" onclick="selectOnly(this,'.till-r')">
+              <input class="till-r" type="radio" name="tillage" value="Delayed (>14 days)"> Delayed (&gt;14 days)
+            </label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Additional Notes</label>
+          <textarea id="additionalNotes" placeholder="Masalah lapangan (banjir, hama, dll.)..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+      <i class="ti ti-send"></i> Submit ke Google Sheets
+    </button>
+
+  </div><!-- /mainForm -->
+</div><!-- /page -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONFIG — ganti setelah deploy Apps Script ──────────────────────
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzu1eBsBPrZWKD7DJQelZgvoiCwLYL7UeINSWcH0cFvNGeWZE9RyeVA-ltmKepiqZcfeQ/exec";
+  const QUEUE_KEY  = "rize_awd_queue_v1";
+  // ───────────────────────────────────────────────────────────────────
+
+  let isOnline = navigator.onLine;
+
+  // ── Online / offline detection ────────────────────────────────────
+  window.addEventListener('online',  () => { isOnline = true;  updateOfflineBanner(); syncQueue(); });
+  window.addEventListener('offline', () => { isOnline = false; updateOfflineBanner(); });
+
+  function updateOfflineBanner() {
+    const banner = document.getElementById('offlineBanner');
+    const text   = document.getElementById('offlineText');
+    const syncBtn= document.getElementById('syncBtn');
+    const queue  = getQueue();
+
+    if (!isOnline) {
+      banner.classList.remove('hidden');
+      text.textContent = 'Offline — data akan disimpan lokal';
+      syncBtn.classList.add('hidden');
+    } else if (queue.length > 0) {
+      banner.classList.remove('hidden');
+      text.textContent = queue.length + ' data tersimpan lokal, belum terkirim';
+      syncBtn.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  // ── Offline queue (localStorage) ─────────────────────────────────
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
+    catch(e) { return []; }
+  }
+  function saveQueue(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
+
+  async function syncQueue() {
+    const queue = getQueue();
+    if (!queue.length || !isOnline) return;
+    document.getElementById('syncBtn').textContent = 'Mengirim...';
+    const failed = [];
+    for (const payload of queue) {
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch(e) { failed.push(payload); }
+    }
+    saveQueue(failed);
+    updateOfflineBanner();
+    if (!failed.length) showToast('✓ Semua data offline berhasil terkirim');
+    else showToast('⚠ ' + failed.length + ' data gagal terkirim', 'warn');
+  }
+
+  // ── Load farmer data from URL param ──────────────────────────────
+  async function loadFarmerData() {
+    const params   = new URLSearchParams(window.location.search);
+    const farmerID = params.get('farmerID');
+    const badge    = document.getElementById('farmerBadge');
+
+    if (!farmerID) {
+      // No farmerID — show error
+      document.getElementById('loadingCard').innerHTML =
+        '<p style="color:#E24B4A;font-size:13px;padding:8px 0">Link tidak valid.<br>Hubungi supervisor untuk mendapatkan link yang benar.</p>';
+      badge.textContent = 'No ID';
+      return;
+    }
+
+    badge.textContent = farmerID;
+
+    try {
+      const res  = await fetch(SCRIPT_URL + '?farmerID=' + encodeURIComponent(farmerID));
+      const json = await res.json();
+
+      if (json.status === 'success') {
+        const d = json.data;
+        setField('farmerID',    d['Farmer ID']                   || farmerID);
+        setField('farmerName',  d['Farmer Name']                 || '');
+        setField('pgID',        d['PG ID']                       || '');
+        setField('pgName',      d['PG Name']                     || '');
+        setField('jawdName',    d['JAWD Name']                   || '');
+        setField('awdArea',     d['Total AWD Area']              || '');
+        setField('landParcels', d['List of Land Parcels (Names)']|| '');
+        showForm();
+      } else {
+        showBanner('error', 'Farmer ID "' + farmerID + '" tidak ditemukan. Hubungi supervisor.');
+        document.getElementById('loadingCard').classList.add('hidden');
+      }
+    } catch(err) {
+      // Fetch failed — possibly CORS on first load or offline
+      showBanner('error', 'Gagal mengambil data. Cek koneksi internet lalu refresh halaman ini.');
+      document.getElementById('loadingCard').classList.add('hidden');
+    }
+
+    updateOfflineBanner();
+  }
+
+  function setField(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  }
+
+  function showForm() {
+    document.getElementById('loadingCard').classList.add('hidden');
+    document.getElementById('mainForm').classList.remove('hidden');
+  }
+
+  function showBanner(type, msg) {
+    const banner = document.getElementById('errorBanner');
+    document.getElementById('errorText').textContent = msg;
+    banner.classList.remove('hidden');
+  }
+
+  // ── Calculations ──────────────────────────────────────────────────
+  function calcAWD() {
+    const bags = parseFloat(v('awdBags'))   || 0;
+    const wt   = parseFloat(v('awdWeight')) || 0;
+    const area = parseFloat(v('awdArea'))   || 1;
+    const box  = document.getElementById('awdCalcBox');
+    const warn = document.getElementById('awdWarn');
+
+    if (bags > 0 && wt > 0) {
+      const total = bags * wt;
+      const yld   = total / 1000 / area;
+      document.getElementById('awdTotal').textContent = total.toLocaleString('id-ID') + ' kg';
+      document.getElementById('awdYield').textContent = 'Yield: ' + yld.toFixed(2) + ' t/ha';
+      box.style.display = 'block';
+      if (yld < 2 || yld > 8) {
+        document.getElementById('awdWarnMsg').textContent =
+          'Yield ' + yld.toFixed(2) + ' t/ha di luar rentang normal (2–8 t/ha). Mohon cek kembali.';
+        warn.style.display = 'flex';
+      } else {
+        warn.style.display = 'none';
+      }
+      calcRevenue();
+      calcNonAWD();
+    } else {
+      box.style.display = 'none';
+      warn.style.display = 'none';
+    }
+  }
+
+  function calcRevenue() {
+    const bags  = parseFloat(v('awdBags'))   || 0;
+    const wt    = parseFloat(v('awdWeight')) || 0;
+    const price = parseFloat(v('gkpPrice'))  || 0;
+    const box   = document.getElementById('revenueBox');
+    if (bags > 0 && wt > 0 && price > 0) {
+      document.getElementById('revenueVal').textContent = 'Rp ' + (bags * wt * price).toLocaleString('id-ID');
+      box.style.display = 'block';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  function calcNonAWD() {
+    const bags = parseFloat(v('nonBags'))   || 0;
+    const wt   = parseFloat(v('nonWeight')) || 0;
+    const box  = document.getElementById('nonCalcBox');
+    if (bags > 0 && wt > 0) {
+      const total  = bags * wt;
+      const awdTot = (parseFloat(v('awdBags')) || 0) * (parseFloat(v('awdWeight')) || 0);
+      document.getElementById('nonTotal').textContent = total.toLocaleString('id-ID') + ' kg';
+      if (awdTot > 0) {
+        const diff = (total - awdTot) / awdTot * 100;
+        document.getElementById('awdVsNon').textContent =
+          'vs AWD: ' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
+      }
+      box.style.display = 'block';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  // ── UI helpers ────────────────────────────────────────────────────
+  function toggleNonAWD(val) {
+    const sec = document.getElementById('nonAwdSection');
+    if (val === 'yes') {
+      sec.classList.remove('hidden');
+      sec.style.display = 'flex';
+    } else {
+      sec.classList.add('hidden');
+    }
+    document.getElementById('radioYes').classList.toggle('selected', val === 'yes');
+    document.getElementById('radioNo').classList.toggle('selected',  val === 'no');
+  }
+
+  function toggleStraw(val) {
+    document.getElementById('strawPctSection').classList.toggle('hidden', val !== 'Burned' && val !== 'Incorporated');
+    document.getElementById('removedSection').classList.toggle('hidden', val !== 'Removed');
+  }
+
+  function selectOnly(el, cls) {
+    document.querySelectorAll(cls).forEach(r => r.closest('.radio-item').classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ── Validation ───────────────────────────────────────────────────
+  function validate() {
+    let ok = true;
+    const rules = [
+      { id: 'harvestDate', check: () => v('harvestDate') !== '' },
+      { id: 'variety',     check: () => v('variety')     !== '' },
+      { id: 'awdBags',     check: () => parseFloat(v('awdBags'))   > 0 },
+      { id: 'awdWeight',   check: () => parseFloat(v('awdWeight')) > 0 },
+      { id: 'nonAWD',      check: () => radioVal('hasNonAWD') !== '' },
+      { id: 'harvestMech', check: () => radioVal('harvestMech') !== '' },
+      { id: 'strawMgmt',   check: () => radioVal('strawMgmt')  !== '' },
+    ];
+    const noMark = ['nonAWD', 'harvestMech', 'strawMgmt'];
+    rules.forEach(r => {
+      const pass = r.check();
+      const errEl = document.getElementById('err-' + r.id);
+      if (errEl) errEl.style.display = pass ? 'none' : 'block';
+      if (!noMark.includes(r.id)) {
+        const inp = document.getElementById(r.id);
+        if (inp) inp.classList.toggle('field-error', !pass);
+      }
+      if (!pass) ok = false;
+    });
+    return ok;
+  }
+
+  // ── Submit ────────────────────────────────────────────────────────
+  async function submitForm() {
+    if (!validate()) { showToast('⚠ Ada field yang belum diisi', 'error'); return; }
+
+    const btn  = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Mengirim...';
+
+    const bags  = parseFloat(v('awdBags'))   || 0;
+    const wt    = parseFloat(v('awdWeight')) || 0;
+    const area  = parseFloat(v('awdArea'))   || 1;
+    const price = parseFloat(v('gkpPrice'))  || 0;
+    const nb    = parseFloat(v('nonBags'))   || 0;
+    const nw    = parseFloat(v('nonWeight')) || 0;
+
+    const payload = {
+      farmerID:            v('farmerID'),
+      farmerName:          v('farmerName'),
+      pgID:                v('pgID'),
+      pgName:              v('pgName'),
+      jawdName:            v('jawdName'),
+      awdArea:             v('awdArea'),
+      landParcels:         v('landParcels'),
+      harvestDate:         v('harvestDate'),
+      variety:             v('variety'),
+      awdBags:             bags,
+      awdWeight:           wt,
+      awdTotalProduction:  bags * wt,
+      awdYield:            (bags * wt / 1000 / area).toFixed(2),
+      gkpPrice:            price,
+      estimatedRevenue:    price > 0 ? bags * wt * price : '',
+      hasNonAWD:           radioVal('hasNonAWD'),
+      nonAwdArea:          v('nonAwdArea'),
+      nonAwdVariety:       v('nonAwdVariety'),
+      nonBags:             nb,
+      nonWeight:           nw,
+      nonTotalProduction:  nb > 0 && nw > 0 ? nb * nw : '',
+      sameManagement:      radioVal('sameMgmt'),
+      harvestMech:         radioVal('harvestMech'),
+      strawMgmt:           radioVal('strawMgmt'),
+      incorporatePct:      v('incorporatePct'),
+      burnPct:             v('burnPct'),
+      otherMethod:         radioVal('otherMethod'),
+      tillage:             radioVal('tillage'),
+      additionalNotes:     v('additionalNotes'),
+      photoUrl:            ''
+    };
+
+    if (!isOnline) {
+      const q = getQueue(); q.push(payload); saveQueue(q);
+      showToast('📥 Disimpan lokal — dikirim saat online', 'warn');
+      btn.innerHTML = '<i class="ti ti-device-floppy"></i> Tersimpan lokal';
+      btn.style.background = '#BA7517';
+      updateOfflineBanner();
+      setTimeout(resetBtn, 3500);
+      return;
+    }
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showToast('✓ Data berhasil dikirim ke Google Sheets');
+      btn.innerHTML = '<i class="ti ti-circle-check"></i> Terkirim!';
+      btn.style.background = '#085041';
+      setTimeout(resetBtn, 4000);
+    } catch(e) {
+      const q = getQueue(); q.push(payload); saveQueue(q);
+      showToast('✗ Gagal kirim — disimpan lokal', 'error');
+      updateOfflineBanner();
+      resetBtn();
+    }
+  }
+
+  function resetBtn() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    btn.style.background = '';
+    btn.innerHTML = '<i class="ti ti-send"></i> Submit ke Google Sheets';
+  }
+
+  // ── Tiny helpers ──────────────────────────────────────────────────
+  function v(id)          { return (document.getElementById(id) || {}).value || ''; }
+  function radioVal(name) { const r = document.querySelector('input[name="'+name+'"]:checked'); return r ? r.value : ''; }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (type === 'error' ? ' toast-error' : type === 'warn' ? ' toast-warn' : '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────
+  loadFarmerData();
+</script>
+</body>
+</html>
